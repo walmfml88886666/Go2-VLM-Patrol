@@ -20,7 +20,8 @@ class Review:
             with Image.open(self.images / f'{self.seq:03d}.jpg') as file:
                 image = file.convert('RGB')
             if isinstance(self.model, str):
-                self.model = Brain(self.model)
+                self.model = Brain(self.model,limited=getattr(self,'limited',False))
+                self.model.rank(Image.new("RGB",(320,192),"gray"),[[6,.14,2,1],[6,.43,1,-1]])
             start = monotonic()
             reply = self.model.rank(image, rows)
             reply['seq'] = self.seq

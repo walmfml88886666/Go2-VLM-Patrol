@@ -8,11 +8,18 @@ p.add_argument('case', nargs='?', default='boxes',
 p.add_argument('--trace', action='store_true')
 p.add_argument("--weights", help="Local RoboBrain2.5-4B model directory")
 p.add_argument("--images", help="Paired forward views in decision order")
+p.add_argument('--camera', help='Render MuJoCo views to a new directory')
+p.add_argument('--offload', action='store_true', help='Use CPU offload for a small GPU')
 args = p.parse_args()
-if bool(args.weights) != bool(args.images):
+if args.camera and args.images:
+    p.error('Select either recorded views or the simulated camera')
+if not args.camera and bool(args.weights) != bool(args.images):
     p.error("Provide both --weights and --images")
 rank = None
-if args.weights:
+if args.camera:
+    from .camera import CameraReview
+    rank = CameraReview(args.weights,args.camera,args.offload)
+elif args.weights:
     from .review import Review
     rank = Review(args.weights, args.images)
 result = patrol(args.case, rank)

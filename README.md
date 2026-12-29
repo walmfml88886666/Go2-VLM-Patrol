@@ -36,6 +36,14 @@ python3 -m unittest discover -s tests -v
 
 The report command creates `inspection.html`. Replay checks the recorded decisions without loading model weights. To use your own paired camera frames, follow the [local model setup](docs/review.md).
 
+## Run with a simulated camera
+
+The optional MuJoCo camera renders a view from the robot's position and heading whenever the planner has multiple choices. The frozen RoboBrain model receives this image and the measurements of the current candidates. No site photographs are required.
+
+| Forward view at the first decision | Try it |
+| --- | --- |
+| ![MuJoCo view of two boxes and shelves](assets/front.jpg) | Start with the [camera setup](docs/review.md#simulated-camera). Compare your result with the [recorded run](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/releases/download/v0.4.0/boxes.json). |
+
 ## What changed in simulation?
 
 In 12 articulated simulator runs, RoboBrain changed **five** route decisions. Three selected wider corridors. Two selected slightly shorter bypasses at the same planned margin. Both review configurations reached the same 11 destinations and preserved the one sealed target.

@@ -14,6 +14,22 @@ Use a local copy of the [model](https://github.com/FlagOpen/RoboBrain2.5) and a 
 python3 -m patrol boxes --weights /path/to/weights --images /path/to/views --trace
 ```
 
-Supply JPEGs named `001.jpg`, `002.jpg`, and so on for **multi-candidate decisions** in order. Capture the view at the start of each planned leg with the corresponding yaw. The first yaw is east. An unrelated photograph invalidates the comparison. The CLI reads supplied images and does not synthesize a camera. A missing image or unavailable backend leaves the geometry choice in place.
+Supply JPEGs named `001.jpg`, `002.jpg`, and so on for **multi-candidate decisions** in order. Capture the view at the start of each planned leg with the corresponding yaw. The first yaw is east. An unrelated photograph invalidates the comparison. This mode reads supplied images. The simulated camera below can generate them during a run. A missing image or unavailable backend leaves the geometry choice in place.
 
 The CLI is a batch evaluator. The deadline rejects slow results after the call returns. In the articulated simulator a separate inference process has a bounded response window, simulation time is paused during scoring and dynamic conflicts bypass ranking. Timing and margin thresholds are experiment settings. This package has no actuator interface.
+
+## Simulated camera
+
+Use a fresh Python environment for the optional runtime. Install PyTorch for your device using the [official selector](https://pytorch.org/get-started/locally/). Install the remaining libraries, then run from the repository root.
+
+```sh
+python3 -m pip install mujoco pillow transformers accelerate
+python3 -m patrol boxes --camera views
+python3 -m patrol boxes --camera reviewed --weights /path/to/weights --trace
+```
+
+On a headless NVIDIA workstation set `MUJOCO_GL=egl` before running. The output directory must be new for every invocation. Add `--offload` to place the language layers in CPU memory with Accelerate when CUDA memory is limited. The reviewer warms up once with a neutral frame before timing the first comparison.
+
+The scene is synthesized from the current occupied cells. A virtual camera sits at 0.46 m with 65 degrees vertical field of view. The renderer uses [MuJoCo's Python API](https://mujoco.readthedocs.io/en/stable/python.html). The portable planner advances a disk between grid cells. Only image formation uses MuJoCo in this example. The separate articulated experiments are described in the [evaluation](evaluation.md).
+
+Check `reviews` in the JSON. The `captured` state means the camera ran without a model. The `camera_unavailable` and `unavailable` states preserve the baseline. A missing inference dependency can therefore leave a successful geometric mission with no model decisions.
