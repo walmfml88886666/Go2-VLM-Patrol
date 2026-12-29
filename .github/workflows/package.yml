@@ -1,0 +1,29 @@
+name: Container
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build, exercise the image and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -eu
+          python3 -m unittest discover -s tests
+          image=ghcr.io/walmfml88886666/go2-intelligent-inspection-lab
+          docker build -t "$image:$REF" .
+          docker run --rm "$image:$REF" crossing
+          docker run --rm "$image:$REF" sealed | grep '"meters": 0'
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          docker push "$image:$REF"

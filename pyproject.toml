@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "go2-inspection-lab"
+version = "0.3.0"
+description = "Offline Go2 inspection planning and route review"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[project.urls]
+Repository = "https://github.com/walmfml88886666/go2-intelligent-inspection-lab"
+
+[tool.setuptools]
+packages = ["patrol"]
+
+[tool.setuptools.package-data]
+patrol = ["records.json"]
