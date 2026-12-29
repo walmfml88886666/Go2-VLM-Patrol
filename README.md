@@ -35,3 +35,7 @@ Reach both inspection stations in order and return to the starting cell. A corri
 | `sealed` | The first destination is occupied | Stay put and preserve all three stops |
 
 The portable runner searches a 0.4 m grid with four clearance penalties. Each step checks the full disk proxy along its segment. The [planner](patrol/routes.py) subtracts a sampling allowance from the measured gap. The image above shows the separate articulated simulator. This distribution uses synthetic layouts and excludes site surveys, weights and workstation configuration.
+
+## Route review
+
+[Run the optional RoboBrain reviewer](docs/review.md) to compare geometrically valid routes against a matched camera frame. Inspect raw token scores and selected indices using `--trace`. Model output cannot create waypoints, change the destination or approve an occupied segment.
