@@ -107,7 +107,12 @@ def patrol(case, rank=None):
         if not paths:
             break
         rows = [world.describe(path,yaw) for path in paths]
-        i, reason = rank(rows) if rank and len(paths)>1 else (0,'geometry')
+        i, reason = 0, 'geometry'
+        if rank and len(paths)>1:
+            if hasattr(rank,'at_pose'):
+                i, reason = rank.at_pose(world,p,yaw,rows)
+            else:
+                i, reason = rank(rows)
         if type(i) is not int or not 0<=i<len(paths):
             i, reason = 0, 'fallback'
         path = paths[i]
