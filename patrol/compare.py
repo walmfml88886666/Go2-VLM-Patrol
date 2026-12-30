@@ -1,14 +1,14 @@
 """Replay recorded shortlist and model decisions. No network or model required."""
 from collections import Counter
 import json
-from pathlib import Path
+from importlib.resources import files
 from .focus import shortlist
 from .gate import choose
 
 
 def replay():
     totals = Counter()
-    for case in json.loads(Path(__file__).with_name('focused.json').read_text()):
+    for case in json.loads(files(__package__).joinpath('focused.json').read_text()):
         totals['missions'] += 1
         totals['arrived'] += int(case['arrived'])
         totals['contacts'] += int(case['contact_reported'])

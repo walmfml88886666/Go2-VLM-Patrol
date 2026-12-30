@@ -34,3 +34,16 @@ class Focus(unittest.TestCase):
                 reply = dict(seq=1, letter='ABCD'[i], scores=[int(i==j) for j in range(5)])
                 self.assertEqual(i in shortlist(rows,baseline),
                                  choose(rows,baseline,reply,1,.5)[0] == i)
+
+    def test_filtered_reply_remaps_to_third_candidate(self):
+        from unittest.mock import MagicMock
+        import sys
+        import types
+        image = MagicMock()
+        model = MagicMock()
+        model.rank.return_value = dict(letter='B', scores=[.08,.9,.01])
+        reviewer = Review(model, 'unused')
+        rows = [[5,.2,1,0],[7,.4,1,0],[5.2,.4,1,0]]
+        with patch.dict(sys.modules, {'PIL': types.SimpleNamespace(Image=image)}):
+            self.assertEqual(reviewer(rows), (2,'changed'))
+        self.assertEqual(model.rank.call_args.args[1], [rows[0],rows[2]])
