@@ -21,7 +21,7 @@ jobs:
         run: |
           set -eu
           python3 -m unittest discover -s tests
-          image=ghcr.io/walmfml88886666/go2-intelligent-inspection-lab
+          image=ghcr.io/walmfml88886666/go2-vlm-patrol
           docker build -t "$image:$REF" .
           docker run --rm "$image:$REF" crossing
           docker run --rm "$image:$REF" sealed | grep '"meters": 0'

@@ -1,63 +1,70 @@
 <div align="center">
 
-# Go2 Intelligent Inspection Lab
+![Go2 VLM Patrol — an instrumented quadruped takes a detour around crates](assets/patrol.svg)
 
-**RoboBrain route review for quadruped inspection**
+**基于视觉语言大模型的机器狗智能巡检**
 
-[![Tests](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/actions/workflows/test.yml/badge.svg)](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/walmfml88886666/go2-intelligent-inspection-lab?color=00776c)](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/releases/latest)
-![Platform](https://img.shields.io/badge/Python-3.10%2B-28578c)
+[![Tests](https://github.com/walmfml88886666/Go2-VLM-Patrol/actions/workflows/test.yml/badge.svg)](https://github.com/walmfml88886666/Go2-VLM-Patrol/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/walmfml88886666/Go2-VLM-Patrol?color=00776c)](https://github.com/walmfml88886666/Go2-VLM-Patrol/releases/latest)
+![Python 3.10 or newer](https://img.shields.io/badge/Python-3.10%2B-28578c)
 
-[Quick start](#run-a-patrol) · [Model guide](docs/review.md) · [Sensor rig](docs/platform.md) · [Results](docs/evaluation.md) · [Roadmap](https://github.com/users/walmfml88886666/projects/1) · [Discussions](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/discussions)
+[中文指南](docs/zh.md) · [Quick start](#quick-start) · [Camera setup](docs/review.md#simulated-camera) · [Experiments](docs/results.md) · [Sensor rig](docs/platform.md) · [Discussions](https://github.com/walmfml88886666/Go2-VLM-Patrol/discussions)
 
 </div>
 
-| Simulated Go2 EDU | Interactive inspection yard |
-| :---: | :---: |
-| ![Go2 EDU with a depth camera and XT-16](assets/go2.jpg) | ![Synthetic aisle and three inspection legs](assets/yard.png) |
+A delivery cart blocks the aisle. Can a quadruped still reach the next station? **Go2 VLM Patrol** searches for a detour, keeps the station queue intact and asks RoboBrain to compare routes only when its answer can change the plan.
 
-A quadruped reaches a blocked aisle. Which detour gives it enough room to turn? This lab separates three decisions. Geometry rules out impassable routes. RoboBrain compares the remaining choices using a front view and route measurements. A final check can reject its preference.
+[**Open the route explorer offline ↓**](https://github.com/walmfml88886666/Go2-VLM-Patrol/releases/latest/download/inspection.html)  Download the HTML file and open it in a browser. Choose **Crossing** to follow a replan or **Sealed** to see why the robot waits.
 
-**[Download the standalone route explorer](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/releases/latest/download/inspection.html)** and open it locally. Scrub through a patrol, compare candidate paths and watch the queue when a station closes.
+## Quick start
 
-## Run a patrol
-
-Python 3.10+ is sufficient for the portable simulation. It has no network or robot interface.
+The planner and recorded experiments run with Python 3.10+ and the standard library. No model download, network service or robot connection is required after cloning.
 
 ```sh
-git clone https://github.com/walmfml88886666/go2-intelligent-inspection-lab.git
-cd go2-intelligent-inspection-lab
-python3 -m patrol boxes
+git clone https://github.com/walmfml88886666/Go2-VLM-Patrol.git
+cd Go2-VLM-Patrol
+python3 -m patrol crossing
 python3 -m patrol.report
-python3 -m patrol.replay
-python3 -m patrol crossing --trace > crossing.json
-python3 -m unittest discover -s tests -v
+python3 -m patrol.compare
 ```
 
-The report command creates `inspection.html`. Replay checks the recorded decisions without loading model weights. To use your own paired camera frames, follow the [local model setup](docs/review.md).
+Open `inspection.html` to explore all five layouts. The last command replays the recorded route decisions from 14 articulated simulations. Expect **7 model calls** and **6 accepted changes**.
 
-## Run with a simulated camera
+## How a route gets chosen
 
-The optional MuJoCo camera renders a view from the robot's position and heading whenever the planner has multiple choices. The frozen RoboBrain model receives this image and the measurements of the current candidates. No site photographs are required.
+1. **Plan.** Search the map for paths to the current station. Reject blocked segments and check the robot footprint.
+2. **Compare on demand.** Remove alternatives that cannot pass the existing limits. If a choice remains, a local RoboBrain2.5-4B model can rank it using a forward view, clearance, distance, turn and initial heading.
+3. **Execute.** Map the answer back to the original route. A weak, late or invalid reply keeps the geometric choice. A closed goal stays in the queue.
 
-| Forward view at the first decision | Try it |
+[Run with a simulated camera](docs/review.md) · [Inspect the decision code](patrol/review.py) · [Read a recorded example](docs/results.md#two-boxes)
+
+## Results
+
+![Model loads fell from 13 to 5 missions. Seven comparisons replaced fourteen while retaining six route changes.](assets/decisions.svg)
+
+In the articulated MuJoCo study, both configurations reached and photographed **13 of 14** destinations, kept one closed station pending and recorded no simulated contacts. The six changes matched across configurations. Four increased planned clearance and two shortened local detours. Each condition ran once.
+
+[Protocol and limitations](docs/results.md) · [Decision records](patrol/focused.json) · [Earlier 12-run study](docs/evaluation.md)
+
+## Explore the scenarios
+
+| Run with `python3 -m patrol` | What to watch |
 | --- | --- |
-| ![MuJoCo view of two boxes and shelves](assets/front.jpg) | Start with the [camera setup](docs/review.md#simulated-camera). Compare your result with the [recorded run](https://github.com/walmfml88886666/go2-intelligent-inspection-lab/releases/download/v0.4.0/boxes.json). |
+| `clear` | Visit two stations and return home. |
+| `boxes` | Compare a short aisle with alternatives around two obstacles. |
+| `closure` | A partition forces a different corridor. |
+| `crossing` | A cart enters the route and stays there. |
+| `sealed` | The first station is blocked. All three stops remain pending. |
 
-## What changed in simulation?
-
-In 12 articulated simulator runs, RoboBrain changed **five** route decisions. Three selected wider corridors. Two selected slightly shorter bypasses at the same planned margin. Both review configurations reached the same 11 destinations and preserved the one sealed target.
-
-![Candidate margins compared across three aisle configurations](assets/margins.svg)
-
-[Inspect the experiment](docs/evaluation.md) · [Replay data](patrol/records.json) · [Compare the rule-based project](https://github.com/walmfml88886666/go2-rule-based-inspection-navigation)
+The portable runner uses a disk on a synthetic 0.4 m grid. The optional MuJoCo camera renders the scene. Full-body simulation, site maps, model weights and physical control are outside this distribution.
 
 ## Project structure
 
 ```text
-go2-intelligent-inspection-lab/
+Go2-VLM-Patrol/
 ├── assets/            # Simulation images and evaluation figures
 ├── docs/
+│   ├── results.md     # On-demand model comparison
 │   ├── evaluation.md  # Experimental setup and results
 │   ├── platform.md    # Robot platform and sensor configuration
 │   └── review.md      # RoboBrain route review protocol
@@ -65,6 +72,8 @@ go2-intelligent-inspection-lab/
 │   ├── routes.py      # Grid-based route planning
 │   ├── camera.py      # Simulated camera views
 │   ├── brain.py       # Multimodal model inference
+│   ├── focus.py       # Shortlist eligible alternatives
+│   ├── compare.py     # Replay on-demand decisions
 │   ├── gate.py        # Route acceptance and fallback rules
 │   └── replay.py      # Offline decision replay
 ├── tests/             # Automated tests
@@ -72,20 +81,12 @@ go2-intelligent-inspection-lab/
 └── pyproject.toml     # Python package metadata
 ```
 
-## Mission design
+## Reproduce and contribute
 
-Reach both inspection stations in order and return to the starting cell. A corridor closure can change the route. It never removes a station from the queue.
+```sh
+python3 -m patrol boxes --trace > trace.json
+python3 -m patrol.replay
+python3 -m unittest discover -s tests -v
+```
 
-| Scenario | Change in the yard | Expected result |
-| --- | --- | --- |
-| `clear` | Fixed shelves | Visit both stations and return |
-| `boxes` | Two obstacles in the aisle | Choose a detour |
-| `closure` | A partition blocks the direct path | Switch corridors |
-| `crossing` | A cart enters and stays in the aisle | Replan from the current cell |
-| `sealed` | The first destination is occupied | Stay put and preserve all three stops |
-
-The portable runner searches a 0.4 m grid with four clearance penalties. Each step checks the full disk proxy along its segment. The [planner](patrol/routes.py) subtracts a sampling allowance from the measured gap. The Go2 rendering shows the separate articulated simulator. This distribution uses synthetic layouts and excludes site surveys, weights and workstation configuration.
-
-## Route review
-
-[Run the optional RoboBrain reviewer](docs/review.md) to compare geometrically valid routes against a matched camera frame. Inspect raw token scores and selected indices using `--trace`. Model output cannot create waypoints, change the destination or approve an occupied segment.
+[Roadmap](https://github.com/users/walmfml88886666/projects/1) · [Rule-based companion](https://github.com/walmfml88886666/go2-rule-based-inspection-navigation) · [RoboBrain technical report](https://arxiv.org/abs/2601.14352)

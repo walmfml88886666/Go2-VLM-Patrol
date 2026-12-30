@@ -44,4 +44,4 @@ class Gate(unittest.TestCase):
     def test_no_camera(self):
         r = Review('missing','missing')
         self.assertEqual(patrol('boxes',r)['trail'],patrol('boxes')['trail'])
-        self.assertEqual(r.records[0]['status'],'unavailable')
+        self.assertEqual([e['status'] for e in r.records],['geometry','unavailable'])
