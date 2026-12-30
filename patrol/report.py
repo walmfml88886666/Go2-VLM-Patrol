@@ -6,7 +6,7 @@ from .routes import patrol
 CASES = ('clear','boxes','closure','crossing','sealed')
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Go2 inspection lab | Route explorer</title>
+<title>Go2 VLM Patrol | Route explorer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#132f42;font:16px/1.55 system-ui,sans-serif}
 main{max-width:1060px;margin:auto;padding:4%}h1{font-size:clamp(27px,4vw,44px);letter-spacing:-.04em;margin:.1em 0}

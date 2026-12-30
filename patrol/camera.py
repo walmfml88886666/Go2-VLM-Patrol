@@ -3,6 +3,7 @@ from math import cos, sin
 from pathlib import Path
 from .routes import STEP
 from .review import Review
+from .focus import shortlist
 
 
 def scene(world, p, yaw):
@@ -52,6 +53,8 @@ class CameraReview(Review):
         self.images.mkdir(parents=True,exist_ok=False)
 
     def at_pose(self,world,p,yaw,rows):
+        if self.model is not None and len(shortlist(rows)) == 1:
+            return self.skip(rows)
         try:
             image = capture(world,p,yaw)
             image.save(self.images/f'{self.seq+1:03d}.jpg',quality=94)

@@ -1,13 +1,13 @@
 """Re-evaluate recorded route preferences without GPU, map or image files."""
 import json
-from pathlib import Path
+from importlib.resources import files
 from collections import Counter
 from .gate import choose
 
 
 def replay():
     result = Counter()
-    records = json.loads(Path(__file__).with_name('records.json').read_text())
+    records = json.loads(files(__package__).joinpath('records.json').read_text())
     for case in records:
         result['missions'] += 1
         result['arrived'] += int(case['arrived'])

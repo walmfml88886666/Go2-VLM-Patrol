@@ -1,8 +1,8 @@
 # Inside a route decision
 
 1. Generate paths to the same station. Reject occupied segments before inference.
-2. Pair the forward camera frame with up to four candidates. For each, report the swept margin in centimetres, distance in metres, cumulative turn and initial heading in degrees.
-3. [RoboBrain2.5-4B](https://huggingface.co/BAAI/RoboBrain2.5-4B) scores the first answer token. A through D address the supplied list. X declines the choice. Scores are full-vocabulary token probabilities, not calibrated collision probabilities.
+2. Apply the geometric comparison limits in step 4 before inference. If only the baseline survives, record `geometry` and skip loading the model. Otherwise pair the forward camera frame with up to four candidates. For each, report the swept margin in centimetres, distance in metres, cumulative turn and initial heading in degrees.
+3. [RoboBrain2.5-4B](https://huggingface.co/BAAI/RoboBrain2.5-4B) scores the first answer token. A through D address the filtered list. In portable traces, `keep` maps each letter to its zero-based index in `rows`, and `selected` uses the original index. X declines the choice. Scores are full-vocabulary token probabilities, not calibrated collision probabilities.
 4. [The gate](../patrol/gate.py) retains the geometric choice on a stale request, invalid score, abstention, score below 0.55 or elapsed inference above 2.5 seconds. Alternatives must preserve the baseline margin, stay within 12% of its length and add at most 0.65 radians of turning. The baseline also wins if an alternative provides no margin gain and cannot improve either length or turn.
 5. Recheck the selected path. Stop on a failed check. A blocked station remains at the head of the queue.
 
@@ -14,7 +14,7 @@ Use a local copy of the [model](https://github.com/FlagOpen/RoboBrain2.5) and a 
 python3 -m patrol boxes --weights /path/to/weights --images /path/to/views --trace
 ```
 
-Supply JPEGs named `001.jpg`, `002.jpg`, and so on for **multi-candidate decisions** in order. Capture the view at the start of each planned leg with the corresponding yaw. The first yaw is east. An unrelated photograph invalidates the comparison. This mode reads supplied images. The simulated camera below can generate them during a run. A missing image or unavailable backend leaves the geometry choice in place.
+Supply JPEGs named `001.jpg`, `002.jpg`, and so on for **multi-candidate decisions** in order, including decisions skipped by the model. A skipped decision consumes a number but needs no image. Capture the view at the start of each planned leg with the corresponding yaw. The first yaw is east. An unrelated photograph invalidates the comparison. This mode reads supplied images. The simulated camera below can generate them during a run. A missing image or unavailable backend leaves the geometry choice in place.
 
 The CLI is a batch evaluator. The deadline rejects slow results after the call returns. In the articulated simulator a separate inference process has a bounded response window, simulation time is paused during scoring and dynamic conflicts bypass ranking. Timing and margin thresholds are experiment settings. This package has no actuator interface.
 
