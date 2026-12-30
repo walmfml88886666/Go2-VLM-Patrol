@@ -52,6 +52,26 @@ In 12 articulated simulator runs, RoboBrain changed **five** route decisions. Th
 
 [Inspect the experiment](docs/evaluation.md) · [Replay data](patrol/records.json) · [Compare the rule-based project](https://github.com/walmfml88886666/go2-rule-based-inspection-navigation)
 
+## Project structure
+
+```text
+go2-intelligent-inspection-lab/
+├── assets/            # Simulation images and evaluation figures
+├── docs/
+│   ├── evaluation.md  # Experimental setup and results
+│   ├── platform.md    # Robot platform and sensor configuration
+│   └── review.md      # RoboBrain route review protocol
+├── patrol/
+│   ├── routes.py      # Grid-based route planning
+│   ├── camera.py      # Simulated camera views
+│   ├── brain.py       # Multimodal model inference
+│   ├── gate.py        # Route acceptance and fallback rules
+│   └── replay.py      # Offline decision replay
+├── tests/             # Automated tests
+├── Dockerfile         # Container configuration
+└── pyproject.toml     # Python package metadata
+```
+
 ## Mission design
 
 Reach both inspection stations in order and return to the starting cell. A corridor closure can change the route. It never removes a station from the queue.
