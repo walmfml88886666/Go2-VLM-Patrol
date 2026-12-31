@@ -6,6 +6,22 @@
 4. [The gate](../patrol/gate.py) retains the geometric choice on a stale request, invalid score, abstention, score below 0.55 or elapsed inference above 2.5 seconds. Alternatives must preserve the baseline margin, stay within 12% of its length and add at most 0.65 radians of turning. The baseline also wins if an alternative provides no margin gain and cannot improve either length or turn.
 5. Recheck the selected path. Stop on a failed check. A blocked station remains at the head of the queue.
 
+## Decision outcomes
+
+The [decision gate](../patrol/gate.py) reports one of the following outcomes for each evaluated route preference.
+
+| Status | Meaning | Selected route |
+| --- | --- | --- |
+| `confirmed` | The model agrees with the geometric planner. | Baseline |
+| `changed` | The model selects an alternative that passes all acceptance checks. | Alternative |
+| `abstain` | The model declines the choice or its score falls below the acceptance threshold. | Baseline |
+| `dominated` | The alternative offers no meaningful margin gain and improves neither distance nor turning. | Baseline |
+| `guard` | The alternative violates a clearance, distance or turning constraint. | Baseline |
+| `invalid` | The request or response fails validation. | Baseline |
+| `timeout` | The elapsed inference time falls outside the allowed window. | Baseline |
+
+Run `python3 -m patrol.replay` from the repository root to inspect the recorded decision counts.
+
 ## Optional camera evaluation
 
 Use a local copy of the [model](https://github.com/FlagOpen/RoboBrain2.5) and a Python environment containing a compatible PyTorch build, Transformers with Qwen3-VL support, Accelerate and Pillow. Model loading uses local files only. Review the license of any weights you supply.
